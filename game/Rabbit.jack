@@ -1,0 +1,96 @@
+class Rabbit {
+    field int x, y;
+    field int width, height;
+
+    constructor Rabbit new(int xPos, int yPos) {
+        let x = xPos;
+        let y = yPos;
+        let width = 10;    // גודל ברירת מחדל
+        let height = 10;
+        return this;
+    }
+
+    method int getX() {
+        return x;
+    }
+
+    method int getY() {
+        return y;
+    }
+
+    method void draw() {
+        var int headTop;
+        var int earTop;
+        var int legBottom;
+
+        do Screen.setColor(true);
+
+        // גוף - ריבוע בגודל width * height
+        do Screen.drawRectangle(x, y, x + width, y + height);
+
+        // ראש - בגובה חצי מה־height, ברוחב 60% מה־width
+        let headTop = y - (height * 6 / 10);  // למעלה מהגוף
+        do Screen.drawRectangle(
+            x + (width * 2 / 10), headTop,
+            x + (width * 8 / 10), y
+        );
+
+        // אוזניים - קווים מעל הראש
+        let earTop = headTop - (height * 3 / 10);  // עוד יותר למעלה
+        do Screen.drawLine(x + (width * 3 / 10), earTop, x + (width * 3 / 10), headTop);
+        do Screen.drawLine(x + (width * 7 / 10), earTop, x + (width * 7 / 10), headTop);
+
+        // רגליים - קווים מתחת לגוף
+        let legBottom = y + height + (height * 3 / 10);
+        do Screen.drawLine(x + (width * 2 / 10), y + height, x + (width * 2 / 10), legBottom);
+        do Screen.drawLine(x + (width * 8 / 10), y + height, x + (width * 8 / 10), legBottom);
+
+        return;
+    }
+
+    method void erase() {
+        do Screen.setColor(false); // צבע הרקע
+
+        // מוחק אזור גדול מספיק שכולל הכל: גוף, ראש, אוזניים, רגליים
+        do Screen.drawRectangle(
+            x - 2,
+            y - height - (height * 3 / 10),
+            x + width + 2,
+            y + height + (height * 3 / 10)
+        );
+
+        return;
+    }
+
+    method void move(int dx, int dy) {
+        do erase();
+        let x = x + dx;
+        let y = y + dy;
+        do draw();
+        return;
+    }
+
+    method void resize(real factor) {
+        do erase(); // מוחק קודם את הצורה הישנה
+
+        let width = width * factor;
+        let height = height * factor;
+
+        // הגבלות סבירות לגודל
+        if (width < 5) {
+            let width = 5;
+        }
+        if (height < 5) {
+            let height = 5;
+        }
+        if (width > 100) {
+            let width = 100;
+        }
+        if (height > 100) {
+            let height = 100;
+        }
+
+        do draw(); // מצייר מחדש עם הגודל החדש
+        return;
+    }
+}

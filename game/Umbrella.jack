@@ -1,0 +1,89 @@
+class Umbrella {
+    field int x, y;
+    field int width, height;
+
+    constructor Umbrella new(int xPos, int yPos) {
+        let x = xPos;
+        let y = yPos;
+        let width = 8;   // ברירת מחדל
+        let height = 16;
+        return this;
+    }
+
+    method int getX() {
+        return x;
+    }
+
+    method int getY() {
+        return y;
+    }
+
+    method void draw() {
+        var int handleTop, handleBottom, archY;
+
+        do Screen.setColor(true);
+
+        // ידית - קו אנכי (1/2 מהגובה)
+        let handleTop = y + (height * 5 / 8);   // בערך 10 מיחידות הגובה
+        let handleBottom = y + height;
+        do Screen.drawLine(x + (width / 2), handleTop, x + (width / 2), handleBottom);
+
+        // כיפת המטרייה - קו אופקי
+        do Screen.drawLine(x, handleTop, x + width, handleTop);
+
+        // שלוש קשתות מתחת לכיפה
+        let archY = y + (height * 3 / 8);  // בערך 6 מיחידות הגובה
+
+        do Screen.drawLine(x, handleTop, x + (width / 4), archY);
+        do Screen.drawLine(x + (width / 2), handleTop, x + (width / 2), archY);
+        do Screen.drawLine(x + width, handleTop, x + (width * 3 / 4), archY);
+
+        return;
+    }
+
+    method void erase() {
+        do Screen.setColor(false); // צבע הרקע
+
+        // מוחק מלבן שמכסה את המטרייה כולה (כולל הידית והקשתות)
+        do Screen.drawRectangle(
+            x - 1,
+            y + (height * 2 / 8),  // קצת מעל הקשתות
+            x + width + 1,
+            y + height + 1         // קצת מתחת לידית
+        );
+
+        return;
+    }
+
+    method void move(int dx, int dy) {
+        do erase();
+        let x = x + dx;
+        let y = y + dy;
+        do draw();
+        return;
+    }
+
+    method void resize(real factor) {
+        do erase(); // מוחק קודם את הצורה הישנה
+
+        let width = width * factor;
+        let height = height * factor;
+
+        // הגבלות על הגודל
+        if (width < 5) {
+            let width = 5;
+        }
+        if (height < 5) {
+            let height = 5;
+        }
+        if (width > 100) {
+            let width = 100;
+        }
+        if (height > 100) {
+            let height = 100;
+        }
+
+        do draw(); // מצייר מחדש עם הגודל החדש
+        return;
+    }
+}

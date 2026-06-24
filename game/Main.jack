@@ -1,0 +1,204 @@
+class Main {
+    function void clearScreen() {
+        var int row, col;
+
+        let row = 0;
+        while (row < 32) {
+            do Output.moveCursor(0, row);
+            do Output.printString("                                                                                ");
+            let row = row + 1;
+        }
+
+        return;
+    }
+
+    function void main() {
+        var Rabbit rabbit;
+        var Umbrella umbrella;
+        var int key;
+        var int selected;      // 0 = Rabbit, 1 = Umbrella
+        var int mode;          // 0 = select object, 1 = move up/down, 2 = move left/right, 3 = scale, 4 = end
+        var int actionCount;
+
+        let rabbit = Rabbit.new(20, 70);      
+        let umbrella = Umbrella.new(100, 70); 
+
+        let selected = -1;        // אין בחירה עדיין
+        let mode = 0;
+        let actionCount = 0;
+
+        // הצגת הטקסט ההתחלתי לפני הלולאה
+        do Output.moveCursor(0, 0);
+        if (selected = -1) {
+            do Output.printString("Press R for Rabbit or U for Umbrella           ");
+        }
+        
+
+        //do Output.moveCursor(1, 2);
+        //do Output.printString("Choose action: 1-move up/down 2-move left/right 3-scale E-end       ");
+
+        while (true) {
+            // **הסרתי כאן את ההדפסה של "Press R for Rabbit or U for Umbrella" בתוך הלולאה**
+            do Output.moveCursor(0, 0);
+            if (selected = -1) {
+                do Output.printString("Press R for Rabbit or U for Umbrella           ");
+            }else{
+                if (selected = 0) {
+                do Output.printString("Rabbit    ");
+            } else {
+                do Output.printString("Umbrella  ");
+            }
+
+            }
+            
+            do Output.moveCursor(1, 2);
+            do Output.printString("Choose action: 1-up/down 2-left/right 3-scale E-end     ");
+            do Output.moveCursor(2, 3);
+            if (mode = 3) {
+                do Output.printString("Press I to increase, K to decrease                  ");
+            } else {
+                do Output.printString("                                                    ");
+            }
+            do rabbit.draw();
+            do umbrella.draw();
+
+            // המתן עד שלוחצים מקש כלשהו
+            let key = 0;
+            while (key = 0) {
+                let key = Keyboard.keyPressed();
+                do Sys.wait(50);
+            }
+
+            // בחירת אובייקט - רק אם עדיין לא נבחר
+            if (selected = -1) {
+                if (key = 82) { // R
+                    let selected = 0;
+
+                    // הצג שורת בחירה מעודכנת
+                    do Output.moveCursor(0, 0);
+                    do Output.printString("Selected: Rabbit        ");
+                }
+                if (key = 85) { // U
+                    let selected = 1;
+
+                    // הצג שורת בחירה מעודכנת
+                    do Output.moveCursor(0, 0);
+                    do Output.printString("Selected: Umbrella      ");
+                }
+            }
+
+            // שינוי מצב לפי לחיצות 1,2,3,E
+            if (key = 49) {
+                let mode = 1;
+            }
+            if (key = 50) {
+                let mode = 2;
+            }
+            if (key = 51) {
+                let mode = 3;
+            }
+            if (key = 69) {
+                let mode = 4;
+            }
+
+            // מצב 1: תנועה מעלה/מטה
+            if (mode = 1) {
+                if (key = 131) {
+                    if (selected = 0) {
+                        do rabbit.move(0, -5);
+                        let actionCount = actionCount + 1;
+                    } else {
+                        do umbrella.move(0, -5);
+                        let actionCount = actionCount + 1;
+                    }
+                }
+                if (key = 133) {
+                    if (selected = 0) {
+                        do rabbit.move(0, 5);
+                        let actionCount = actionCount + 1;
+                    } else {
+                        do umbrella.move(0, 5);
+                        let actionCount = actionCount + 1;
+                    }
+                }
+            }
+
+            // מצב 2: תנועה שמאלה/ימינה
+            if (mode = 2) {
+                if (key = 130) {
+                    if (selected = 0) {
+                        do rabbit.move(-5, 0);
+                        let actionCount = actionCount + 1;
+                    } else {
+                        do umbrella.move(-5, 0);
+                        let actionCount = actionCount + 1;
+                    }
+                }
+                if (key = 132) {
+                    if (selected = 0) {
+                        do rabbit.move(5, 0);
+                        let actionCount = actionCount + 1;
+                    } else {
+                        do umbrella.move(5, 0);
+                        let actionCount = actionCount + 1;
+                    }
+                }
+            }
+
+            // מצב 3: שינוי גודל
+            if (mode = 3) {
+                //do Output.moveCursor(0, 3);
+                //do Output.printString("Press I to increase, K to decrease                  ");
+
+                if (key = 73) {//I
+                    if (selected = 0) {
+                        do rabbit.resize(2);
+                    } else {
+                        do umbrella.resize(2);
+                    }
+                    let actionCount = actionCount + 1;
+                }
+                if (key = 75) {//K
+                    if (selected = 0) {
+                        do rabbit.resize(0.5);
+                    } else {
+                        do umbrella.resize(0.5);
+                    }
+                    let actionCount = actionCount + 1;
+                }
+            } else {
+                // כשלא במצב סקלינג - נקה שורה 2
+                do Output.moveCursor(0, 3);
+                do Output.printString("                                                    ");
+            }
+
+            // מצב 4: סיום
+            if (mode = 4) {
+                do Main.clearScreen();// נקה את המסך
+
+                do Output.moveCursor(0, 0);
+                do Output.printString("Selected object: ");
+                if (selected = 0) {
+                    do Output.printString("Rabbit");
+                } else {
+                    if (selected = 1) {
+                        do Output.printString("Umbrella");
+                    } else {
+                        do Output.printString("None");
+                    }
+                }
+
+                do Output.moveCursor(1, 0);
+                do Output.printString("Total actions performed: ");
+                do Output.printInt(actionCount);
+
+                do Sys.halt();
+            }
+
+            // עיכוב קטן לפני האיטרציה הבאה
+            do Sys.wait(100);
+        }
+
+        return;
+    }
+}
